@@ -1,0 +1,12 @@
+{{ config(
+    materialized='incremental',
+    unique_key='date || cast(campaign_id as varchar)'
+) }}
+
+
+SELECT *
+FROM read_parquet('C:/Users/hp/Downloads/faker_API/output/all_ads_data/meta_insights/*.parquet')
+
+{% if is_incremental() %}
+WHERE _dlt_load_id > (SELECT MAX(_dlt_load_id) FROM {{ this }})
+{% endif %}
