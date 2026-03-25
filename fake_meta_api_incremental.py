@@ -44,7 +44,7 @@ print(f"Meta Ads : {len(campaigns)} campaigns / {len(adsets)} adsets / {len(ads)
 
 # ═══════════════════════════════════════════
 #  2. INSIGHTS DYNAMIQUES
-#     Générés à chaque appel selon ?since=DATE
+#     Générés à chaque appel selon since=DATE
 #     → nouvelles valeurs aléatoires à chaque fois
 # ═══════════════════════════════════════════
 
