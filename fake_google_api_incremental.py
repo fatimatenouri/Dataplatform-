@@ -6,7 +6,7 @@ import json, random
 
 fake = Faker()
 
-campaigns = []
+'''campaigns = []
 for _ in range(5):
     campaigns.append({
         "campaign_id":  str(random.randint(10**8, 10**9)),
@@ -14,7 +14,21 @@ for _ in range(5):
         "status":       random.choice(["ENABLED", "PAUSED"]),
         "channel_type": random.choice(["SEARCH", "DISPLAY", "VIDEO", "SHOPPING"]),
         "budget":       round(random.uniform(10, 1000), 2),
-    })
+    })'''
+
+campaigns = [
+    {"campaign_id": "111111111", "name": "Promo Été", "status": "ENABLED", "channel_type": "SEARCH", "budget": 500.00},
+    {"campaign_id": "222222222", "name": "Black Friday", "status": "ENABLED", "channel_type": "DISPLAY", "budget": 300.00},
+    {"campaign_id": "333333333", "name": "Noël 2026", "status": "ENABLED", "channel_type": "VIDEO", "budget": 800.00},
+    {"campaign_id": "444444444", "name": "Rentrée", "status": "PAUSED", "channel_type": "SHOPPING", "budget": 200.00},
+    {"campaign_id": "555555555", "name": "Soldes Hiver", "status": "ENABLED", "channel_type": "SEARCH", "budget": 650.00},
+]
+
+# Trouver et modifier la campagne 
+'''for c in campaigns:
+    if c["campaign_id"] == "111111111":
+        c["status"] = "ENABLED"
+        c["budget"] = 1200.00'''
 
 adgroups = []
 for campaign in campaigns:

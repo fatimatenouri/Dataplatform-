@@ -15,7 +15,7 @@ def meta_campaigns():
 
 @dlt.resource(name="meta_insights", write_disposition="append")
 def meta_insights(
-    updated_at=dlt.sources.incremental("date", initial_value=(date.today() - timedelta(days=30)).isoformat())
+    updated_at=dlt.sources.incremental("date", initial_value="2026-03-27")
 ):
     since = updated_at.last_value  # dlt mémorise la dernière date chargée
     print(f"[META] Chargement depuis : {since}")
@@ -36,7 +36,7 @@ def google_campaigns():
 
 @dlt.resource(name="google_insights", write_disposition="append")
 def google_insights(
-    updated_at=dlt.sources.incremental("date", initial_value=(date.today() - timedelta(days=30)).isoformat())
+    updated_at=dlt.sources.incremental("date", initial_value="2026-03-27")
 ):
     since = updated_at.last_value
     print(f"[GOOGLE] Chargement depuis : {since}")

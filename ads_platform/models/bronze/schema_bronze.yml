@@ -1,0 +1,73 @@
+version: 2
+
+models:
+
+  # ─────────────────────────────────────────
+  # BRONZE GOOGLE CAMPAIGNS
+  # ─────────────────────────────────────────
+  - name: bronze_google_campaigns
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: name
+        data_tests:
+          - not_null
+
+      - name: status
+        data_tests:
+          - not_null
+
+  # ─────────────────────────────────────────
+  # BRONZE META CAMPAIGNS
+  # ─────────────────────────────────────────
+  - name: bronze_meta_campaigns
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: name
+        data_tests:
+          - not_null
+
+      - name: status
+        data_tests:
+          - not_null
+
+  # ─────────────────────────────────────────
+  # BRONZE GOOGLE INSIGHTS
+  # ─────────────────────────────────────────
+  - name: bronze_google_insights
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+
+      - name: date
+        data_tests:
+          - not_null
+
+      - name: spend
+        data_tests:
+          - not_null
+
+  # ─────────────────────────────────────────
+  # BRONZE META INSIGHTS
+  # ─────────────────────────────────────────
+  - name: bronze_meta_insights
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+
+      - name: date
+        data_tests:
+          - not_null
+
+      - name: spend
+        data_tests:
+          - not_null

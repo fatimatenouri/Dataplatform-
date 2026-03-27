@@ -18,8 +18,8 @@ FROM {{ ref('bronze_meta_insights') }} i
 --join temporel : relie chaque insight à la bonne version de la campaign
 LEFT JOIN {{ ref('dim_meta_campaigns') }} c
     ON  i.campaign_id = c.campaign_nk
-    AND CAST(i.date AS TIMESTAMP) >= c.valid_from
-    AND CAST(i.date AS TIMESTAMP) <  c.valid_to
+    AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
+    AND CAST(i.date AS DATE) <  CAST(c.valid_to AS DATE)
 {% if is_incremental() %}
 WHERE i.date > (SELECT MAX(date) FROM {{ this }})
 {% endif %}

@@ -11,7 +11,7 @@ fake = Faker()
 #     Générées une seule fois au démarrage
 # ═══════════════════════════════════════════
 
-campaigns = []
+'''campaigns = []
 for _ in range(5):
     campaigns.append({
         "campaign_id": str(random.randint(10**8, 10**9)),
@@ -19,6 +19,8 @@ for _ in range(5):
         "status":      random.choice(["ACTIVE", "PAUSED"]),
         "objective":   random.choice(["CONVERSIONS", "TRAFFIC", "AWARENESS"]),
     })
+
+
 
 adsets = []
 for campaign in campaigns:
@@ -40,7 +42,66 @@ for adset in adsets:
         })
 
 print(f"Meta Ads : {len(campaigns)} campaigns / {len(adsets)} adsets / {len(ads)} ads")
+'''
 
+campaigns = [
+    {"campaign_id": "611111111", "name": "Promo Été Meta", "status": "ACTIVE", "objective": "CONVERSIONS"},
+    {"campaign_id": "622222222", "name": "Black Friday Meta", "status": "PAUSED", "objective": "TRAFFIC"},
+    {"campaign_id": "633333333", "name": "Noël 2026 Meta", "status": "ACTIVE", "objective": "AWARENESS"},
+    {"campaign_id": "644444444", "name": "Rentrée Meta", "status": "PAUSED", "objective": "CONVERSIONS"},
+    {"campaign_id": "655555555", "name": "Soldes Hiver Meta", "status": "ACTIVE", "objective": "TRAFFIC"},
+]
+
+adsets = [
+    {"adset_id": "711111111", "campaign_id": "611111111", "name": "Adset Promo Été 1"},
+    {"adset_id": "711111112", "campaign_id": "611111111", "name": "Adset Promo Été 2"},
+    {"adset_id": "711111113", "campaign_id": "611111111", "name": "Adset Promo Été 3"},
+    {"adset_id": "722222221", "campaign_id": "622222222", "name": "Adset Black Friday 1"},
+    {"adset_id": "722222222", "campaign_id": "622222222", "name": "Adset Black Friday 2"},
+    {"adset_id": "722222223", "campaign_id": "622222222", "name": "Adset Black Friday 3"},
+    {"adset_id": "733333331", "campaign_id": "633333333", "name": "Adset Noël 1"},
+    {"adset_id": "733333332", "campaign_id": "633333333", "name": "Adset Noël 2"},
+    {"adset_id": "733333333", "campaign_id": "633333333", "name": "Adset Noël 3"},
+    {"adset_id": "744444441", "campaign_id": "644444444", "name": "Adset Rentrée 1"},
+    {"adset_id": "744444442", "campaign_id": "644444444", "name": "Adset Rentrée 2"},
+    {"adset_id": "744444443", "campaign_id": "644444444", "name": "Adset Rentrée 3"},
+    {"adset_id": "755555551", "campaign_id": "655555555", "name": "Adset Soldes 1"},
+    {"adset_id": "755555552", "campaign_id": "655555555", "name": "Adset Soldes 2"},
+    {"adset_id": "755555553", "campaign_id": "655555555", "name": "Adset Soldes 3"},
+]
+
+ads = [
+    {"ad_id": "811111111", "adset_id": "711111111", "campaign_id": "611111111", "name": "Ad Promo Été 1-1"},
+    {"ad_id": "811111112", "adset_id": "711111111", "campaign_id": "611111111", "name": "Ad Promo Été 1-2"},
+    {"ad_id": "811111113", "adset_id": "711111112", "campaign_id": "611111111", "name": "Ad Promo Été 2-1"},
+    {"ad_id": "811111114", "adset_id": "711111112", "campaign_id": "611111111", "name": "Ad Promo Été 2-2"},
+    {"ad_id": "811111115", "adset_id": "711111113", "campaign_id": "611111111", "name": "Ad Promo Été 2-3"},
+    {"ad_id": "811111116", "adset_id": "711111113", "campaign_id": "611111111", "name": "Ad Promo Été 3-1"},
+    {"ad_id": "822222221", "adset_id": "722222221", "campaign_id": "622222222", "name": "Ad Black Friday 1-1"},
+    {"ad_id": "822222222", "adset_id": "722222221", "campaign_id": "622222222", "name": "Ad Black Friday 1-2"},
+    {"ad_id": "822222223", "adset_id": "722222222", "campaign_id": "622222222", "name": "Ad Black Friday 2-1"},
+    {"ad_id": "822222224", "adset_id": "722222222", "campaign_id": "622222222", "name": "Ad Black Friday 2-2"},
+    {"ad_id": "822222225", "adset_id": "722222223", "campaign_id": "622222222", "name": "Ad Black Friday 3-1"},
+    {"ad_id": "822222226", "adset_id": "722222223", "campaign_id": "622222222", "name": "Ad Black Friday 3-2"},
+    {"ad_id": "833333331", "adset_id": "733333331", "campaign_id": "633333333", "name": "Ad Noël 1-1"},
+    {"ad_id": "833333332", "adset_id": "733333331", "campaign_id": "633333333", "name": "Ad Noël 1-2"},
+    {"ad_id": "833333333", "adset_id": "733333332", "campaign_id": "633333333", "name": "Ad Noël 2-1"},
+    {"ad_id": "833333334", "adset_id": "733333332", "campaign_id": "633333333", "name": "Ad Noël 2-2"},
+    {"ad_id": "833333335", "adset_id": "733333333", "campaign_id": "633333333", "name": "Ad Noël 3-1"},
+    {"ad_id": "833333336", "adset_id": "733333333", "campaign_id": "633333333", "name": "Ad Noël 3-2"},
+    {"ad_id": "844444441", "adset_id": "744444441", "campaign_id": "644444444", "name": "Ad Rentrée 1-1"},
+    {"ad_id": "844444442", "adset_id": "744444441", "campaign_id": "644444444", "name": "Ad Rentrée 1-2"},
+    {"ad_id": "844444443", "adset_id": "744444442", "campaign_id": "644444444", "name": "Ad Rentrée 2-1"},
+    {"ad_id": "844444444", "adset_id": "744444442", "campaign_id": "644444444", "name": "Ad Rentrée 2-2"},
+    {"ad_id": "844444445", "adset_id": "744444443", "campaign_id": "644444444", "name": "Ad Rentrée 3-1"},
+    {"ad_id": "844444446", "adset_id": "744444443", "campaign_id": "644444444", "name": "Ad Rentrée 3-2"},
+    {"ad_id": "855555551", "adset_id": "755555551", "campaign_id": "655555555", "name": "Ad Soldes 1-1"},
+    {"ad_id": "855555552", "adset_id": "755555551", "campaign_id": "655555555", "name": "Ad Soldes 1-2"},
+    {"ad_id": "855555553", "adset_id": "755555552", "campaign_id": "655555555", "name": "Ad Soldes 2-1"},
+    {"ad_id": "855555554", "adset_id": "755555552", "campaign_id": "655555555", "name": "Ad Soldes 2-2"},
+    {"ad_id": "855555555", "adset_id": "755555553", "campaign_id": "655555555", "name": "Ad Soldes 3-1"},
+    {"ad_id": "855555556", "adset_id": "755555553", "campaign_id": "655555555", "name": "Ad Soldes 3-2"},
+]
 
 # ═══════════════════════════════════════════
 #  2. INSIGHTS DYNAMIQUES

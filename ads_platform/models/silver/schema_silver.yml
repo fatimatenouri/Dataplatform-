@@ -1,0 +1,117 @@
+version: 2
+
+models:
+
+  # ─────────────────────────────────────────
+  # DIM GOOGLE CAMPAIGNS
+  # ─────────────────────────────────────────
+  - name: dim_google_campaigns
+    columns:
+      - name: campaign_sk
+        data_tests:
+          - not_null
+          - unique
+
+      - name: campaign_nk
+        data_tests:
+          - not_null
+
+      - name: campaign_name
+        data_tests:
+          - not_null
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+             arguments:
+               values: ['google']
+       
+  # ─────────────────────────────────────────
+  # DIM META CAMPAIGNS
+  # ─────────────────────────────────────────
+  - name: dim_meta_campaigns
+    columns:
+      - name: campaign_sk
+        data_tests:
+          - not_null
+          - unique
+
+      - name: campaign_nk
+        data_tests:
+          - not_null
+
+      - name: campaign_name
+        data_tests:
+          - not_null
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+             arguments:
+               values: ['meta']
+
+  # ─────────────────────────────────────────
+  # SILVER GOOGLE INSIGHTS
+  # ─────────────────────────────────────────
+  - name: silver_google_insights
+    columns:
+      - name: date
+        data_tests:
+          - not_null
+
+      - name: campaign_id
+        data_tests:
+          - not_null
+
+      - name: campaign_sk
+        data_tests:
+          - not_null
+          # vérifie que chaque campaign_sk existe bien dans dim
+          - relationships:
+              to: ref('dim_google_campaigns')
+              field: campaign_sk
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+             arguments:
+                values: ['google']
+
+      - name: spend
+        data_tests:
+          - not_null
+
+  # ─────────────────────────────────────────
+  # SILVER META INSIGHTS
+  # ─────────────────────────────────────────
+  - name: silver_meta_insights
+    columns:
+      - name: date
+        data_tests:
+          - not_null
+
+      - name: campaign_id
+        data_tests:
+          - not_null
+
+      - name: campaign_sk
+        data_tests:
+          - not_null
+          # vérifie que chaque campaign_sk existe bien dans dim
+          - relationships:
+              to: ref('dim_meta_campaigns')
+              field: campaign_sk
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+             arguments:
+               values: ['meta']
+
+      - name: spend
+        data_tests:
+          - not_null
