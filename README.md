@@ -154,6 +154,6 @@ dbt test       # Run all tests
 | Bronze layer | Done |
 | Silver layer + SCD2 snapshots | Done |
 | Gold layer (dims + fact) | Done |
-| dbt tests — schema (62 tests) | Done |
+| dbt tests — schema | Done |
 | dbt tests — business rules (Ads) | Done |
 | dbt tests — business rules (Imports) | Pending |
