@@ -115,3 +115,14 @@ models:
       - name: spend
         data_tests:
           - not_null
+
+  # ─────────────────────────────────────────
+  # SILVER IMPORTATIONS DOUANIERES
+  # ─────────────────────────────────────────
+  - name: silver_importations_douanieres
+    columns:
+      - name: import_sk
+        data_tests:
+          - not_null
+          - unique
+

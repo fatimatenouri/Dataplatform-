@@ -39,3 +39,7 @@ models:
       +materialized: incremental  # defaut pour silver
       +schema: silver
       +on_schema_change: sync_all_columns
+
+    gold:
+      +materialized: table
+      +schema: gold

@@ -204,3 +204,12 @@ __marimo__/
 
 # macOS
 .DS_Store
+
+# Source files (données client, ne pas versionner)
+sources/
+
+# Claude Code (local tooling)
+.claude/
+
+# Internal planning docs
+docs/
