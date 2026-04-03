@@ -6,7 +6,7 @@
 ) }}
 
 SELECT *
-FROM read_parquet('C:/Users/hp/Downloads/faker_API/output/all_ads_data/google_insights/*.parquet')
+FROM read_parquet('C:/Users/hp/Downloads/dataplatform/output/all_ads_data/google_insights/*.parquet')
 
 {% if is_incremental() %}
 WHERE _dlt_load_id > (SELECT MAX(_dlt_load_id) FROM {{ this }})

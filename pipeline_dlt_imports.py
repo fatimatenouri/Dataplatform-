@@ -3,7 +3,7 @@ import pandas as pd
 import os
 from pathlib import Path
 
-os.environ["DESTINATION__FILESYSTEM__BUCKET_URL"] = "C:/Users/hp/Downloads/faker_API/output"
+os.environ["DESTINATION__FILESYSTEM__BUCKET_URL"] = "C:/Users/hp/Downloads/dataplatform/output"
 
 EXCEL_PATH = Path(__file__).parent / "sources" / "MIFA MOTORS DEC 2025 (1).xlsx"
 

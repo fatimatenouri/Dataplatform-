@@ -3,7 +3,7 @@ import requests
 import os
 from datetime import date, timedelta
 
-os.environ["DESTINATION__FILESYSTEM__BUCKET_URL"] = "C:/Users/hp/Downloads/faker_API/output"
+os.environ["DESTINATION__FILESYSTEM__BUCKET_URL"] = "C:/Users/hp/Downloads/dataplatform/output"
 
 # ═══════════════════════════════════════════
 #  SOURCE META ADS (port 8000)

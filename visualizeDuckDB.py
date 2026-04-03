@@ -1,6 +1,6 @@
 import duckdb
 
-con = duckdb.connect("C:/Users/hp/Downloads/faker_API/warehouse_dev.duckdb")
+con = duckdb.connect("C:/Users/hp/Downloads/dataplatform/warehouse_dev.duckdb")
 
 # Voir toutes les tables créées
 print(con.sql("SHOW TABLES").df())

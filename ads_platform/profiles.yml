@@ -4,12 +4,12 @@ ads_platform:
   outputs: #liste des environnement disponibles (dev, prod)
     dev: #environnement de developpement (tests)
       type: duckdb  # type de base de données
-      path: C:/Users/hp/Downloads/faker_API/warehouse_dev.duckdb #ou duckdb est placé dans mon ordi
+      path: C:/Users/hp/Downloads/dataplatform/warehouse_dev.duckdb #ou duckdb est placé dans mon ordi
       threads: 1
 
     prod:
       type: duckdb
-      path: C:/Users/hp/Downloads/faker_API/warehouse_dev.duckdb
+      path: C:/Users/hp/Downloads/dataplatform/warehouse_dev.duckdb
       threads: 4
 
   target: dev
