@@ -121,6 +121,47 @@ corrections are handled automatically — each delivery replaces previous values
 
 ---
 
+---
+
+## Tests
+
+All tests are run with `dbt test`. Two types of tests are implemented.
+
+### 1. Schema Tests (built-in dbt tests)
+
+These ensure data integrity — no duplicates, no nulls, valid foreign keys.
+
+| Model | Column | Test |
+|-------|--------|------|
+| `silver_importations_douanieres` | `import_sk` | not_null, unique |
+| `dim_products` | `sh` | not_null, unique |
+| `dim_countries` | `pays_code` | not_null, unique |
+| `dim_date` | `date_id` | not_null, unique |
+| `fact_imports` | `import_sk` | not_null, unique |
+| `fact_imports` | `sh` | not_null, relationship → `dim_products` |
+| `fact_imports` | `pays_code` | not_null, relationship → `dim_countries` |
+| `fact_imports` | `date_id` | not_null, relationship → `dim_date` |
+| `fact_imports` | `valeur_mad` | not_null |
+| `fact_imports` | `quantite` | not_null |
+| `dim_google_campaigns` | `campaign_sk` | not_null, unique |
+| `dim_meta_campaigns` | `campaign_sk` | not_null, unique |
+| `silver_google_insights` | `campaign_sk` | relationship → `dim_google_campaigns` |
+| `silver_meta_insights` | `campaign_sk` | relationship → `dim_meta_campaigns` |
+
+### 2. Business Rule Tests (custom SQL — `tests/`)
+
+These encode domain logic — rules that must always be true in the real world.
+
+| File | Model | Rule |
+|------|-------|------|
+| `google_spend.sql` | `silver_google_insights` | `spend >= 0` — ad spend cannot be negative |
+| `google_clicks.sql` | `silver_google_insights` | `clicks <= impressions` — can't click more than you've seen |
+| `meta_spend.sql` | `silver_meta_insights` | `spend >= 0` — ad spend cannot be negative |
+| `meta_clicks.sql` | `silver_meta_insights` | `clicks <= impressions` — can't click more than you've seen |
+
+> A test passes when it returns 0 rows. Any row returned = a violation.
+
+
 ## How to Run
 
 ```bash
