@@ -1,8 +1,10 @@
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer as HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from faker import Faker
 from datetime import date, timedelta
-import json, random
+import json, random, os
+
+MAX_DAYS = int(os.getenv("FAKE_API_MAX_DAYS", "2"))
 
 fake = Faker()
 
@@ -111,8 +113,8 @@ ads = [
 
 def generate_insights(since: str) -> list:
     result  = []
-    start   = date.fromisoformat(since)
     end     = date.today()
+    start   = max(date.fromisoformat(since), end - timedelta(days=MAX_DAYS))
     current = start
 
     while current <= end:
@@ -155,11 +157,9 @@ class API(BaseHTTPRequestHandler):
             return
 
         if path == "/insights":
-            # Par défaut : les 30 derniers jours si pas de ?since=
-            default_since = (date.today() - timedelta(days=30)).isoformat()
+            default_since = (date.today() - timedelta(days=MAX_DAYS)).isoformat()
             since = params.get("since", [default_since])[0]
             data  = generate_insights(since)
-            print(f"→ /insights?since={since} : {len(data)} lignes")
             self._send_json(data)
             return
 
@@ -170,6 +170,7 @@ class API(BaseHTTPRequestHandler):
         body = json.dumps(data).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 

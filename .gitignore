@@ -213,3 +213,11 @@ sources/
 
 # Internal planning docs
 docs/
+
+# Export scripts and output data
+export_importations.py
+exports/
+
+# Debug / temporary scripts
+fake_google_debug.py
+server_error.log
