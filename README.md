@@ -85,7 +85,7 @@ FAKE_API_MAX_DAYS=30 python fake_google_api_incremental.py
 
 ---
 
-## MIFA Motors — Column Transformation (Bronze → Silver → Gold)
+## Data Imports — Column Transformation (Bronze → Silver → Gold)
 
 ### Bronze (raw — as delivered by dlt)
 
@@ -139,7 +139,7 @@ Before any transformation, a snapshot captures every row change (monthly correct
 
 ---
 
-### Gold — Star Schema
+### Silver — Star Schema
 
 ```
    dim_products              dim_countries         dim_date
@@ -207,7 +207,7 @@ corrections are handled automatically — each delivery replaces previous values
 
 ## How to Run
 
-### Option A — Dagster (recommended)
+### Option A — Dagster
 
 ```bash
 # 1. Install dependencies
