@@ -1,6 +1,6 @@
 # Ads & Imports Data Platform
 
-Local data platform using **dlt** (ingestion) → **dbt** (transformation) → **DuckDB** (storage).
+Local data platform using **dlt** (ingestion) → **dbt** (transformation) → **DuckDB** (storage), orchestrated by **Dagster**.
 Follows a **Medallion architecture**: Bronze → Silver → Gold.
 
 ---
@@ -9,8 +9,8 @@ Follows a **Medallion architecture**: Bronze → Silver → Gold.
 
 | Source | Description | Pipeline |
 |--------|-------------|----------|
-| Google Ads API | Simulated via FastAPI (port 8001) | `pipeline_dlt_incremental.py` |
-| Meta Ads API | Simulated via FastAPI (port 8000) | `pipeline_dlt_incremental.py` |
+| Google Ads API | Simulated HTTP server (port 8001) | `pipeline_dlt_incremental.py` |
+| Meta Ads API | Simulated HTTP server (port 8000) | `pipeline_dlt_incremental.py` |
 | MIFA Motors Excel | Monthly customs import file | `pipeline_dlt_imports.py` |
 
 ---
@@ -18,19 +18,69 @@ Follows a **Medallion architecture**: Bronze → Silver → Gold.
 ## Architecture
 
 ```
+Orchestration (Dagster)
+    └── Materialize All → runs assets in dependency order
+
 Ingestion (dlt)
-    ├── Google & Meta APIs  →  Parquet (output/all_ads_data/)
-    └── Excel MIFA Motors   →  Parquet (output/importations_data/)
-            │
+    ├── [dlt_ads]      Google & Meta APIs  →  Parquet (output/all_ads_data/)
+    └── [dlt_imports]  Excel MIFA Motors   →  Parquet (output/importations_data/)
+            │  (both run in parallel)
             ▼
 Transformation (dbt)
-    ├── Bronze  →  raw views on Parquet
-    ├── Silver  →  cleaned & typed tables + SCD2 snapshots
-    └── Gold    →  star schema (dims + fact)
+    └── [dbt_transformations]
+            ├── dbt snapshot  →  SCD2 historization
+            └── dbt build
+                    ├── Bronze  →  raw views on Parquet
+                    ├── Silver  →  cleaned & typed tables
+                    └── Gold    →  star schema (dims + fact)
             │
             ▼
 Storage (DuckDB)
-    └── main_bronze / main_silver / main_gold
+    └── main_bronze / main_silver / main_gold / snapshots
+```
+
+---
+
+## Dagster Pipeline
+
+The pipeline is fully orchestrated via Dagster. A single "Materialize All" in Dagit runs the entire pipeline.
+
+### Assets
+
+| Asset | Group | Role |
+|-------|-------|------|
+| `dlt_ads` | ingestion | Loads Google Ads + Meta Ads data via dlt |
+| `dlt_imports` | ingestion | Loads MIFA Motors customs data via dlt |
+| `dbt_transformations` | transformation | Runs `dbt snapshot` + `dbt build` (depends on both dlt assets) |
+
+`dlt_ads` and `dlt_imports` run in **parallel**. `dbt_transformations` starts only after both succeed.
+
+### Launch Dagster
+
+```bash
+venv\Scripts\python -m dagster dev -f dagster_pipeline/definitions.py
+```
+
+Then open [http://localhost:3000](http://localhost:3000) and click **Materialize All**.
+
+---
+
+## Fake API Servers
+
+Both servers are lightweight Python HTTP servers that simulate the real ad platform APIs.
+
+| Server | Port | File |
+|--------|------|------|
+| Meta Ads | 8000 | `fake_meta_api_incremental.py` |
+| Google Ads | 8001 | `fake_google_api_incremental.py` |
+
+**Endpoints:** `/campaigns`, `/adsets` (or `/adgroups`), `/ads`, `/insights?since=YYYY-MM-DD`
+
+By default, insights are generated for the last **2 days** to keep test runs fast.
+To generate more data, set the environment variable before starting:
+
+```bash
+FAKE_API_MAX_DAYS=30 python fake_google_api_incremental.py
 ```
 
 ---
@@ -121,15 +171,9 @@ corrections are handled automatically — each delivery replaces previous values
 
 ---
 
----
-
 ## Tests
 
-All tests are run with `dbt test`. Two types of tests are implemented.
-
 ### 1. Schema Tests (built-in dbt tests)
-
-These ensure data integrity — no duplicates, no nulls, valid foreign keys.
 
 | Model | Column | Test |
 |-------|--------|------|
@@ -150,38 +194,54 @@ These ensure data integrity — no duplicates, no nulls, valid foreign keys.
 
 ### 2. Business Rule Tests (custom SQL — `tests/`)
 
-These encode domain logic — rules that must always be true in the real world.
-
 | File | Model | Rule |
 |------|-------|------|
-| `google_spend.sql` | `silver_google_insights` | `spend >= 0` — ad spend cannot be negative |
-| `google_clicks.sql` | `silver_google_insights` | `clicks <= impressions` — can't click more than you've seen |
-| `meta_spend.sql` | `silver_meta_insights` | `spend >= 0` — ad spend cannot be negative |
-| `meta_clicks.sql` | `silver_meta_insights` | `clicks <= impressions` — can't click more than you've seen |
+| `google_spend.sql` | `silver_google_insights` | `spend >= 0` |
+| `google_clicks.sql` | `silver_google_insights` | `clicks <= impressions` |
+| `meta_spend.sql` | `silver_meta_insights` | `spend >= 0` |
+| `meta_clicks.sql` | `silver_meta_insights` | `clicks <= impressions` |
 
 > A test passes when it returns 0 rows. Any row returned = a violation.
 
+---
 
 ## How to Run
+
+### Option A — Dagster (recommended)
 
 ```bash
 # 1. Install dependencies
 pip install -r requirements.txt
-pip install dbt-core dbt-duckdb
 
-# 2. Start fake APIs
+# 2. Start fake API servers
 python fake_meta_api_incremental.py    # port 8000
 python fake_google_api_incremental.py  # port 8001
 
+# 3. Launch Dagster
+venv\Scripts\python -m dagster dev -f dagster_pipeline/definitions.py
+
+# 4. Open http://localhost:3000 → click "Materialize All"
+```
+
+### Option B — Manual
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Start fake APIs
+python fake_meta_api_incremental.py
+python fake_google_api_incremental.py
+
 # 3. Run ingestion
-python pipeline_dlt_incremental.py     # Ads data
-python pipeline_dlt_imports.py         # MIFA Motors data
+python pipeline_dlt_incremental.py
+python pipeline_dlt_imports.py
 
 # 4. Run dbt
 cd ads_platform
-dbt snapshot   # SCD2 historization
-dbt run        # Build all models
-dbt test       # Run all tests
+dbt snapshot
+dbt build
+dbt test
 ```
 
 ---
@@ -198,3 +258,4 @@ dbt test       # Run all tests
 | dbt tests — schema | Done |
 | dbt tests — business rules (Ads) | Done |
 | dbt tests — business rules (Imports) | Pending |
+| Dagster orchestration | Done |
