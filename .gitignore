@@ -8,6 +8,9 @@ secrets.toml
 .dlt/.var
 # ignore default local dir (loaded data)
 _local
+
+# dlt pipeline output (parquet + jsonl générés, ne pas versionner)
+output/
 # ignore duckdb
 *.duckdb
 *.wal 
