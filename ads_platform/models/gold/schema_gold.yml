@@ -1,0 +1,41 @@
+version: 2
+
+models:
+
+  # ─────────────────────────────────────────
+  # GOLD AD PERFORMANCE
+  # ─────────────────────────────────────────
+  - name: gold_ad_performance
+    description: >
+      Aggregated ad performance with pre-calculated KPIs (CTR, CPC, CPA).
+      One row per (date, campaign_sk, platform). Ready for dashboards.
+    columns:
+      - name: date
+        data_tests:
+          - not_null
+
+      - name: campaign_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_campaigns')
+                field: campaign_sk
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['google', 'meta']
+
+      - name: spend
+        data_tests:
+          - not_null
+
+      - name: impressions
+        data_tests:
+          - not_null
+
+      - name: clicks
+        data_tests:
+          - not_null

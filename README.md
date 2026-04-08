@@ -231,6 +231,30 @@ corrections are handled automatically — each delivery replaces previous values
 
 ---
 
+## Ads — Gold Layer
+
+### `gold_ad_performance`
+
+Aggregated ad performance with pre-calculated KPIs. One row per (date, campaign_sk, platform). Ready for dashboards.
+
+| Column | Description |
+|--------|-------------|
+| `date` | Insight date |
+| `campaign_sk` | FK → `dim_campaigns` |
+| `campaign_name` | Denormalized campaign name |
+| `platform` | `google` or `meta` |
+| `campaign_type` | Denormalized from `dim_campaigns` |
+| `status` | Denormalized from `dim_campaigns` |
+| `impressions` | SUM of impressions |
+| `clicks` | SUM of clicks |
+| `spend` | SUM of spend |
+| `conversions` | SUM of conversions |
+| `ctr` | clicks × 100 / impressions (NULL if impressions = 0) |
+| `cpc` | spend / clicks (NULL if clicks = 0) |
+| `cpa` | spend / conversions (NULL if conversions = 0) |
+
+---
+
 ## Tests
 
 ### 1. Schema Tests (built-in dbt tests)
@@ -249,17 +273,17 @@ corrections are handled automatically — each delivery replaces previous values
 | `fact_imports` | `quantite` | not_null |
 | `dim_google_campaigns` | `campaign_sk` | not_null, unique |
 | `dim_meta_campaigns` | `campaign_sk` | not_null, unique |
-| `silver_google_insights` | `campaign_sk` | relationship → `dim_google_campaigns` |
-| `silver_meta_insights` | `campaign_sk` | relationship → `dim_meta_campaigns` |
+| `silver_ad_insights` | `campaign_sk` | relationship → `dim_google_campaigns` / `dim_meta_campaigns` (via silver dims) |
 
 ### 2. Business Rule Tests (custom SQL — `tests/`)
 
 | File | Model | Rule |
 |------|-------|------|
-| `google_spend.sql` | `silver_google_insights` | `spend >= 0` |
-| `google_clicks.sql` | `silver_google_insights` | `clicks <= impressions` |
-| `meta_spend.sql` | `silver_meta_insights` | `spend >= 0` |
-| `meta_clicks.sql` | `silver_meta_insights` | `clicks <= impressions` |
+| `ad_spend.sql` | `silver_ad_insights` | `spend >= 0` |
+| `ad_clicks.sql` | `silver_ad_insights` | `clicks <= impressions` |
+| `imports_valeur.sql` | `silver_importations_douanieres` | `valeur_mad >= 0` |
+| `imports_poids.sql` | `silver_importations_douanieres` | `poids_kg >= 0` |
+| `imports_quantite.sql` | `silver_importations_douanieres` | `quantite >= 0` |
 
 > A test passes when it returns 0 rows. Any row returned = a violation.
 
@@ -315,7 +339,8 @@ dbt test
 | Bronze layer | Done |
 | Silver layer + SCD2 snapshots | Done |
 | Gold layer (dims + fact) | Done |
+| Gold layer — Ads KPIs | Done |
 | dbt tests — schema | Done |
 | dbt tests — business rules (Ads) | Done |
-| dbt tests — business rules (Imports) | Pending |
+| dbt tests — business rules (Imports) | Done |
 | Dagster orchestration | Done |
