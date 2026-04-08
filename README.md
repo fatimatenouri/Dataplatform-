@@ -1,4 +1,4 @@
-# Ads & Imports Data Platform
+# Data Platform
 
 Local data platform using **dlt** (ingestion) → **dbt** (transformation) → **DuckDB** (storage), orchestrated by **Dagster**.
 Follows a **Medallion architecture**: Bronze → Silver → Gold.
@@ -85,7 +85,67 @@ FAKE_API_MAX_DAYS=30 python fake_google_api_incremental.py
 
 ---
 
-## Data Imports — Column Transformation (Bronze → Silver → Gold)
+## Ads — Silver Layer
+
+### Snapshots — SCD Type 2
+
+Campaign changes are tracked via two snapshots before any transformation.
+
+| Snapshot | Source | Tracked columns |
+|----------|--------|-----------------|
+| `snapshot_google_campaigns` | `bronze_google_campaigns` | name, status, budget, channel_type |
+| `snapshot_meta_campaigns` | `bronze_meta_campaigns` | name, status, objective |
+
+---
+
+### Dimensions
+
+| Model | Description |
+|-------|-------------|
+| `dim_google_campaigns` | All Google campaign versions (SCD2) — adds `valid_from`, `valid_to`, `is_current` |
+| `dim_meta_campaigns` | All Meta campaign versions (SCD2) — adds `valid_from`, `valid_to`, `is_current` |
+| `dim_campaigns` | Union of both dims, `is_current = TRUE` only — single entry per active campaign |
+
+`dim_campaigns` unifies `channel_type` (Google) and `objective` (Meta) into a single `campaign_type` column.
+
+---
+
+### Facts
+
+| Model | Description |
+|-------|-------------|
+| `silver_ad_insights` | UNION ALL of Google + Meta insights, with SCD2 temporal join to resolve `campaign_sk` |
+| `fact_ad_performance` | Star schema fact — references `dim_campaigns`, incremental `delete+insert` |
+
+**Star schema:**
+
+```
+dim_campaigns
+──────────────────
+campaign_sk  (PK)
+campaign_nk
+campaign_name
+status
+campaign_type
+platform
+        │
+        ▼
+fact_ad_performance
+──────────────────────────
+date
+campaign_sk  → dim_campaigns
+platform
+impressions
+clicks
+spend
+conversions
+```
+
+> `campaign_sk` can be NULL in `fact_ad_performance` when an insight predates the first snapshot run — expected SCD2 behaviour.
+
+---
+
+## Data Imports — Column Transformation (Bronze → Silver)
 
 ### Bronze (raw — as delivered by dlt)
 

@@ -18,5 +18,5 @@ LEFT JOIN {{ ref('dim_products') }}  p ON s.sh        = p.sh
 LEFT JOIN {{ ref('dim_countries') }} c ON s.pays_code = c.pays_code
 LEFT JOIN {{ ref('dim_date') }}      d ON s.date_id   = d.date_id
 {% if is_incremental() %}
-WHERE s.dbt_valid_from > (SELECT MAX(dbt_valid_from) FROM {{ this }})
+WHERE s.date_id > (SELECT MAX(date_id) FROM {{ this }})
 {% endif %}

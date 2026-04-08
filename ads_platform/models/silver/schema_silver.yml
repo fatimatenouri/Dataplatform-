@@ -53,9 +53,9 @@ models:
                values: ['meta']
 
   # ─────────────────────────────────────────
-  # SILVER GOOGLE INSIGHTS
+  # SILVER AD INSIGHTS (Google + Meta)
   # ─────────────────────────────────────────
-  - name: silver_google_insights
+  - name: silver_ad_insights
     columns:
       - name: date
         data_tests:
@@ -65,52 +65,61 @@ models:
         data_tests:
           - not_null
 
-      - name: campaign_sk
-        data_tests:
-          - not_null
-          # vérifie que chaque campaign_sk existe bien dans dim
-          - relationships:
-              to: ref('dim_google_campaigns')
-              field: campaign_sk
-
       - name: platform
         data_tests:
           - not_null
           - accepted_values:
-             arguments:
-                values: ['google']
+              arguments:
+                values: ['google', 'meta']
 
       - name: spend
         data_tests:
           - not_null
 
   # ─────────────────────────────────────────
-  # SILVER META INSIGHTS
+  # DIM CAMPAIGNS (Google + Meta, current only)
   # ─────────────────────────────────────────
-  - name: silver_meta_insights
+  - name: dim_campaigns
     columns:
-      - name: date
-        data_tests:
-          - not_null
-
-      - name: campaign_id
-        data_tests:
-          - not_null
-
       - name: campaign_sk
         data_tests:
           - not_null
-          # vérifie que chaque campaign_sk existe bien dans dim
-          - relationships:
-              to: ref('dim_meta_campaigns')
-              field: campaign_sk
+          - unique
+
+      - name: campaign_nk
+        data_tests:
+          - not_null
+
+      - name: campaign_name
+        data_tests:
+          - not_null
 
       - name: platform
         data_tests:
           - not_null
           - accepted_values:
-             arguments:
-               values: ['meta']
+              arguments:
+                values: ['google', 'meta']
+
+  # ─────────────────────────────────────────
+  # FACT AD PERFORMANCE
+  # ─────────────────────────────────────────
+  - name: fact_ad_performance
+    columns:
+      - name: date
+        data_tests:
+          - not_null
+
+      - name: campaign_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_campaigns')
+                field: campaign_sk
+
+      - name: platform
+        data_tests:
+          - not_null
 
       - name: spend
         data_tests:
