@@ -3,9 +3,9 @@ version: 2
 models:
 
   # ─────────────────────────────────────────
-  # DIM GOOGLE CAMPAIGNS
+  # DIM CAMPAIGNS SCD2 (Google + Meta, full history)
   # ─────────────────────────────────────────
-  - name: dim_google_campaigns
+  - name: dim_campaigns_scd2
     columns:
       - name: campaign_sk
         data_tests:
@@ -24,33 +24,8 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-             arguments:
-               values: ['google']
-       
-  # ─────────────────────────────────────────
-  # DIM META CAMPAIGNS
-  # ─────────────────────────────────────────
-  - name: dim_meta_campaigns
-    columns:
-      - name: campaign_sk
-        data_tests:
-          - not_null
-          - unique
-
-      - name: campaign_nk
-        data_tests:
-          - not_null
-
-      - name: campaign_name
-        data_tests:
-          - not_null
-
-      - name: platform
-        data_tests:
-          - not_null
-          - accepted_values:
-             arguments:
-               values: ['meta']
+              arguments:
+                values: ['google', 'meta']
 
   # ─────────────────────────────────────────
   # SILVER AD INSIGHTS (Google + Meta)
@@ -100,30 +75,6 @@ models:
           - accepted_values:
               arguments:
                 values: ['google', 'meta']
-
-  # ─────────────────────────────────────────
-  # FACT AD PERFORMANCE
-  # ─────────────────────────────────────────
-  - name: fact_ad_performance
-    columns:
-      - name: date
-        data_tests:
-          - not_null
-
-      - name: campaign_sk
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_campaigns')
-                field: campaign_sk
-
-      - name: platform
-        data_tests:
-          - not_null
-
-      - name: spend
-        data_tests:
-          - not_null
 
   # ─────────────────────────────────────────
   # SILVER IMPORTATIONS DOUANIERES

@@ -38,7 +38,7 @@ SELECT
         4
     )                                                          AS cpa
 
-FROM {{ ref('fact_ad_performance') }} f
+FROM {{ ref('silver_ad_insights') }} f
 LEFT JOIN {{ ref('dim_campaigns') }} d
     ON f.campaign_sk = d.campaign_sk
 

@@ -32,7 +32,7 @@ Transformation (dbt)
             └── dbt build
                     ├── Bronze  →  raw views on Parquet
                     ├── Silver  →  cleaned & typed tables
-                    └── Gold    →  star schema (dims + fact)
+                    └── Gold    →  aggregated KPIs
             │
             ▼
 Storage (DuckDB)
@@ -85,8 +85,20 @@ FAKE_API_MAX_DAYS=30 python fake_google_api_incremental.py
 
 ---
 
-## Ads — Silver Layer
+## Ads
 
+### Bronze
+
+Raw views directly on the Parquet files produced by dlt.
+
+| Model | Description |
+|-------|-------------|
+| `bronze_google_campaigns` | Google campaign metadata |
+| `bronze_google_insights` | Google daily ad metrics |
+| `bronze_meta_campaigns` | Meta campaign metadata |
+| `bronze_meta_insights` | Meta daily ad metrics |
+
+---
 ### Snapshots — SCD Type 2
 
 Campaign changes are tracked via two snapshots before any transformation.
@@ -97,25 +109,22 @@ Campaign changes are tracked via two snapshots before any transformation.
 | `snapshot_meta_campaigns` | `bronze_meta_campaigns` | name, status, objective |
 
 ---
+### Silver
 
-### Dimensions
+#### Dimensions
 
 | Model | Description |
 |-------|-------------|
-| `dim_google_campaigns` | All Google campaign versions (SCD2) — adds `valid_from`, `valid_to`, `is_current` |
-| `dim_meta_campaigns` | All Meta campaign versions (SCD2) — adds `valid_from`, `valid_to`, `is_current` |
-| `dim_campaigns` | Union of both dims, `is_current = TRUE` only — single entry per active campaign |
+| `dim_campaigns_scd2` | Full SCD2 history — UNION ALL of Google + Meta campaigns, adds `valid_from`, `valid_to`, `is_current` |
+| `dim_campaigns` | Current campaigns only (`is_current = TRUE`) — single entry per active campaign |
 
-`dim_campaigns` unifies `channel_type` (Google) and `objective` (Meta) into a single `campaign_type` column.
+`dim_campaigns_scd2` unifies `channel_type` (Google) and `objective` (Meta) into a single `campaign_type` column.
 
----
-
-### Facts
+#### Facts
 
 | Model | Description |
 |-------|-------------|
 | `silver_ad_insights` | UNION ALL of Google + Meta insights, with SCD2 temporal join to resolve `campaign_sk` |
-| `fact_ad_performance` | Star schema fact — references `dim_campaigns`, incremental `delete+insert` |
 
 **Star schema:**
 
@@ -130,7 +139,7 @@ campaign_type
 platform
         │
         ▼
-fact_ad_performance
+silver_ad_insights
 ──────────────────────────
 date
 campaign_sk  → dim_campaigns
@@ -141,13 +150,39 @@ spend
 conversions
 ```
 
-> `campaign_sk` can be NULL in `fact_ad_performance` when an insight predates the first snapshot run — expected SCD2 behaviour.
+> `campaign_sk` can be NULL in `silver_ad_insights` when an insight predates the first snapshot run — expected SCD2 behaviour.
 
 ---
 
-## Data Imports — Column Transformation (Bronze → Silver)
+### Gold
 
-### Bronze (raw — as delivered by dlt)
+#### `gold_ad_performance`
+
+Aggregated ad performance with pre-calculated KPIs. One row per (date, campaign_sk, platform). Ready for dashboards.
+
+| Column | Description |
+|--------|-------------|
+| `date` | Insight date |
+| `campaign_sk` | FK → `dim_campaigns` |
+| `campaign_name` | Denormalized campaign name |
+| `platform` | `google` or `meta` |
+| `campaign_type` | Denormalized from `dim_campaigns` |
+| `status` | Denormalized from `dim_campaigns` |
+| `impressions` | SUM of impressions |
+| `clicks` | SUM of clicks |
+| `spend` | SUM of spend |
+| `conversions` | SUM of conversions |
+| `ctr` | clicks × 100 / impressions (NULL if impressions = 0) |
+| `cpc` | spend / clicks (NULL if clicks = 0) |
+| `cpa` | spend / conversions (NULL if conversions = 0) |
+
+---
+
+## Imports
+
+### Bronze
+
+Raw view on the Parquet file produced by dlt. All columns arrive as strings.
 
 | Column | Type | Note |
 |--------|------|------|
@@ -166,7 +201,9 @@ conversions
 
 ---
 
-### Snapshot — SCD Type 2 (`snap_importations_douanieres`)
+### Silver
+
+#### Snapshot — SCD Type 2 (`snap_importations_douanieres`)
 
 Before any transformation, a snapshot captures every row change (monthly corrections included).
 
@@ -178,9 +215,7 @@ Before any transformation, a snapshot captures every row change (monthly correct
 
 > `WHERE dbt_valid_to IS NULL` keeps only the current version of each record.
 
----
-
-### Silver (`silver_importations_douanieres`)
+#### Transformation (`silver_importations_douanieres`)
 
 | Bronze column | Transformation | Silver column |
 |---------------|----------------|---------------|
@@ -197,9 +232,7 @@ Before any transformation, a snapshot captures every row change (monthly correct
 | `qtt` | CAST AS INTEGER | `quantite` |
 | *(computed)* | `dbt_valid_from > first day of month` | `is_corrected` (TRUE if late correction) |
 
----
-
-### Silver — Star Schema
+#### Star Schema
 
 ```
    dim_products              dim_countries         dim_date
@@ -231,36 +264,16 @@ corrections are handled automatically — each delivery replaces previous values
 
 ---
 
-## Ads — Gold Layer
-
-### `gold_ad_performance`
-
-Aggregated ad performance with pre-calculated KPIs. One row per (date, campaign_sk, platform). Ready for dashboards.
-
-| Column | Description |
-|--------|-------------|
-| `date` | Insight date |
-| `campaign_sk` | FK → `dim_campaigns` |
-| `campaign_name` | Denormalized campaign name |
-| `platform` | `google` or `meta` |
-| `campaign_type` | Denormalized from `dim_campaigns` |
-| `status` | Denormalized from `dim_campaigns` |
-| `impressions` | SUM of impressions |
-| `clicks` | SUM of clicks |
-| `spend` | SUM of spend |
-| `conversions` | SUM of conversions |
-| `ctr` | clicks × 100 / impressions (NULL if impressions = 0) |
-| `cpc` | spend / clicks (NULL if clicks = 0) |
-| `cpa` | spend / conversions (NULL if conversions = 0) |
-
----
-
 ## Tests
 
 ### 1. Schema Tests (built-in dbt tests)
 
 | Model | Column | Test |
 |-------|--------|------|
+| `dim_campaigns_scd2` | `campaign_sk` | not_null, unique |
+| `dim_campaigns` | `campaign_sk` | not_null, unique |
+| `silver_ad_insights` | `date`, `campaign_id`, `platform`, `spend` | not_null |
+| `gold_ad_performance` | `campaign_sk` | relationship → `dim_campaigns` |
 | `silver_importations_douanieres` | `import_sk` | not_null, unique |
 | `dim_products` | `sh` | not_null, unique |
 | `dim_countries` | `pays_code` | not_null, unique |
@@ -271,9 +284,6 @@ Aggregated ad performance with pre-calculated KPIs. One row per (date, campaign_
 | `fact_imports` | `date_id` | not_null, relationship → `dim_date` |
 | `fact_imports` | `valeur_mad` | not_null |
 | `fact_imports` | `quantite` | not_null |
-| `dim_google_campaigns` | `campaign_sk` | not_null, unique |
-| `dim_meta_campaigns` | `campaign_sk` | not_null, unique |
-| `silver_ad_insights` | `campaign_sk` | relationship → `dim_google_campaigns` / `dim_meta_campaigns` (via silver dims) |
 
 ### 2. Business Rule Tests (custom SQL — `tests/`)
 
@@ -337,8 +347,8 @@ dbt test
 | Fake APIs (Google + Meta) | Done |
 | dlt pipelines (Ads + Imports) | Done |
 | Bronze layer | Done |
-| Silver layer + SCD2 snapshots | Done |
-| Gold layer (dims + fact) | Done |
+| Silver layer — Ads (SCD2 + star schema) | Done |
+| Silver layer — Imports (SCD2 + star schema) | Done |
 | Gold layer — Ads KPIs | Done |
 | dbt tests — schema | Done |
 | dbt tests — business rules (Ads) | Done |

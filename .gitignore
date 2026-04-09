@@ -219,6 +219,7 @@ docs/
 
 # Export scripts and output data
 export_importations.py
+export_ads.py
 exports/
 
 # Debug / temporary scripts

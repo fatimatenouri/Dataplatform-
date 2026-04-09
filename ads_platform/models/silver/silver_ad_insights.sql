@@ -15,8 +15,9 @@ SELECT
     CAST(i.spend       AS DOUBLE)  AS spend,
     CAST(i.conversions AS INTEGER) AS conversions
 FROM {{ ref('bronze_google_insights') }} i
-LEFT JOIN {{ ref('dim_google_campaigns') }} c
+LEFT JOIN {{ ref('dim_campaigns_scd2') }} c
     ON  i.campaign_id = c.campaign_nk
+    AND c.platform = 'google'
     AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
     AND CAST(i.date AS DATE) <  CAST(c.valid_to   AS DATE)
 {% if is_incremental() %}
@@ -36,8 +37,9 @@ SELECT
     CAST(i.spend       AS DOUBLE)  AS spend,
     CAST(i.conversions AS INTEGER) AS conversions
 FROM {{ ref('bronze_meta_insights') }} i
-LEFT JOIN {{ ref('dim_meta_campaigns') }} c
+LEFT JOIN {{ ref('dim_campaigns_scd2') }} c
     ON  i.campaign_id = c.campaign_nk
+    AND c.platform = 'meta'
     AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
     AND CAST(i.date AS DATE) <  CAST(c.valid_to   AS DATE)
 {% if is_incremental() %}
