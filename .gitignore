@@ -225,3 +225,6 @@ exports/
 # Debug / temporary scripts
 fake_google_debug.py
 server_error.log
+
+# Dagster temporary home directories
+.tmp_dagster_home*/

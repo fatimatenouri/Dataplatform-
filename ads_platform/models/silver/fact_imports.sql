@@ -1,8 +1,4 @@
-{{ config(
-    materialized='incremental',
-    unique_key='sh || pays_code || CAST(date_id AS VARCHAR)',
-    incremental_strategy='delete+insert'
-) }}
+{{ config(materialized='table') }}
 
 SELECT
     s.import_sk,
@@ -17,6 +13,3 @@ FROM {{ ref('silver_importations_douanieres') }} s
 LEFT JOIN {{ ref('dim_products') }}  p ON s.sh        = p.sh
 LEFT JOIN {{ ref('dim_countries') }} c ON s.pays_code = c.pays_code
 LEFT JOIN {{ ref('dim_date') }}      d ON s.date_id   = d.date_id
-{% if is_incremental() %}
-WHERE s.date_id > (SELECT MAX(date_id) FROM {{ this }})
-{% endif %}

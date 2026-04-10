@@ -21,7 +21,7 @@ LEFT JOIN {{ ref('dim_campaigns_scd2') }} c
     AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
     AND CAST(i.date AS DATE) <  CAST(c.valid_to   AS DATE)
 {% if is_incremental() %}
-WHERE i.date > (SELECT MAX(date) FROM {{ this }})
+WHERE i.date > (SELECT MAX(date) FROM {{ this }} WHERE platform = 'google')
 {% endif %}
 
 UNION ALL
@@ -43,5 +43,5 @@ LEFT JOIN {{ ref('dim_campaigns_scd2') }} c
     AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
     AND CAST(i.date AS DATE) <  CAST(c.valid_to   AS DATE)
 {% if is_incremental() %}
-WHERE i.date > (SELECT MAX(date) FROM {{ this }})
+WHERE i.date > (SELECT MAX(date) FROM {{ this }} WHERE platform = 'meta')
 {% endif %}

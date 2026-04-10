@@ -1,6 +1,7 @@
 import duckdb
 
-con = duckdb.connect("C:/Users/hp/Downloads/dataplatform/warehouse_dev.duckdb")
+import os
+con = duckdb.connect(os.getenv("DATA_PATH", "C:/Users/hp/Downloads/dataplatform") + "/warehouse_dev.duckdb")
 
 # Voir toutes les tables créées
 print(con.sql("SHOW TABLES").df())

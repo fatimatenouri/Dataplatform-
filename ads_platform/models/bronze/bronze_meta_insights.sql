@@ -5,7 +5,7 @@
 
 
 SELECT *
-FROM read_parquet('C:/Users/hp/Downloads/dataplatform/output/all_ads_data/meta_insights/*.parquet')
+FROM read_parquet('{{ var("data_path") }}/output/all_ads_data/meta_insights/*.parquet')
 
 {% if is_incremental() %}
 WHERE _dlt_load_id > (SELECT MAX(_dlt_load_id) FROM {{ this }})
