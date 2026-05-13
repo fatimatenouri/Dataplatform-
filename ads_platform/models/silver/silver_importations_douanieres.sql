@@ -4,7 +4,7 @@ SELECT
     dbt_scd_id                                                                      AS import_sk,
     CAST(mois   AS INTEGER)                                                         AS mois,
     CAST(annee  AS INTEGER)                                                         AS annee,
-    CAST(annee AS INTEGER) * 100 + CAST(mois AS INTEGER)                            AS date_id,
+    CAST(STRFTIME('%Y%m%d', MAKE_DATE(CAST(annee AS INTEGER), CAST(mois AS INTEGER), 1)) AS INTEGER) AS date_id,
     CAST(sh AS VARCHAR)                                                             AS sh,
     libelle_sh,
     pays                                                                            AS pays_code,

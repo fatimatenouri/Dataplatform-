@@ -1,14 +1,21 @@
 {{ config(
     materialized='incremental',
-    unique_key='date || cast(campaign_sk as varchar) || platform',
+    unique_key='cast(date_id as varchar) || campaign_name || platform',
     incremental_strategy='delete+insert'
 ) }}
 
 SELECT
-    f.date,
-    f.campaign_sk,
-    f.campaign_name,
-    f.platform,
+    f.date_id,
+    dd.date,
+    dd.year,
+    dd.month,
+    dd.day,
+    dd.quarter,
+    dd.week,
+    dd.day_name,
+    dd.month_name,
+    d.campaign_name,
+    d.platform,
     d.campaign_type,
     d.status,
 
@@ -40,16 +47,25 @@ SELECT
 
 FROM {{ ref('silver_ad_insights') }} f
 LEFT JOIN {{ ref('dim_campaigns') }} d
-    ON f.campaign_sk = d.campaign_sk
+    ON  f.campaign_sk = d.campaign_sk
+LEFT JOIN {{ ref('dim_date') }} dd
+    ON  f.date_id = dd.date_id
 
 {% if is_incremental() %}
-WHERE f.date > (SELECT MAX(date) FROM {{ this }})
+WHERE f.date_id > (SELECT MAX(date_id) FROM {{ this }})
 {% endif %}
 
 GROUP BY
-    f.date,
-    f.campaign_sk,
-    f.campaign_name,
-    f.platform,
+    f.date_id,
+    dd.date,
+    dd.year,
+    dd.month,
+    dd.day,
+    dd.quarter,
+    dd.week,
+    dd.day_name,
+    dd.month_name,
+    d.campaign_name,
+    d.platform,
     d.campaign_type,
     d.status

@@ -47,11 +47,11 @@ print(f"Meta Ads : {len(campaigns)} campaigns / {len(adsets)} adsets / {len(ads)
 '''
 
 campaigns = [
-    {"campaign_id": "611111111", "name": "Promo Été Meta", "status": "ACTIVE", "objective": "CONVERSIONS"},
-    {"campaign_id": "622222222", "name": "Black Friday Meta", "status": "PAUSED", "objective": "TRAFFIC"},
-    {"campaign_id": "633333333", "name": "Noël 2026 Meta", "status": "ACTIVE", "objective": "AWARENESS"},
-    {"campaign_id": "644444444", "name": "Rentrée Meta", "status": "PAUSED", "objective": "CONVERSIONS"},
-    {"campaign_id": "655555555", "name": "Soldes Hiver Meta", "status": "ACTIVE", "objective": "TRAFFIC"},
+    {"campaign_id": "611111111", "name": "Promo Été Meta",    "status": "ACTIVE",  "objective": "CONVERSIONS", "start_date": "2026-01-01"},
+    {"campaign_id": "622222222", "name": "Black Friday Meta", "status": "PAUSED",  "objective": "TRAFFIC",     "start_date": "2026-01-15"},
+    {"campaign_id": "633333333", "name": "Noël 2026 Meta",    "status": "ACTIVE",  "objective": "AWARENESS",   "start_date": "2026-02-01"},
+    {"campaign_id": "644444444", "name": "Rentrée Meta",      "status": "PAUSED",  "objective": "CONVERSIONS", "start_date": "2026-02-15"},
+    {"campaign_id": "655555555", "name": "Soldes Hiver Meta", "status": "ACTIVE",  "objective": "TRAFFIC",     "start_date": "2026-03-01"},
 ]
 
 adsets = [

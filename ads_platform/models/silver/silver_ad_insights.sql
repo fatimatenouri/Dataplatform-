@@ -1,15 +1,13 @@
 {{ config(
     materialized='incremental',
-    unique_key='date || cast(campaign_id as varchar) || platform',
+    unique_key='cast(date_id as varchar) || cast(campaign_id as varchar)',
     incremental_strategy='delete+insert'
 ) }}
 
 SELECT
-    i.date,
+    CAST(STRFTIME(CAST(i.date AS DATE), '%Y%m%d') AS INTEGER) AS date_id,
     i.campaign_id,
     c.campaign_sk,
-    c.campaign_name,
-    'google'                       AS platform,
     CAST(i.impressions AS INTEGER) AS impressions,
     CAST(i.clicks      AS INTEGER) AS clicks,
     CAST(i.spend       AS DOUBLE)  AS spend,
@@ -17,21 +15,19 @@ SELECT
 FROM {{ ref('bronze_google_insights') }} i
 LEFT JOIN {{ ref('dim_campaigns_scd2') }} c
     ON  i.campaign_id = c.campaign_nk
-    AND c.platform = 'google'
-    AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
-    AND CAST(i.date AS DATE) <  CAST(c.valid_to   AS DATE)
+    AND c.platform    = 'google'
+    AND CAST(i.date AS DATE) >= c.valid_from
+    AND CAST(i.date AS DATE) <  c.valid_to
 {% if is_incremental() %}
-WHERE i.date > (SELECT MAX(date) FROM {{ this }} WHERE platform = 'google')
+WHERE CAST(STRFTIME(CAST(i.date AS DATE), '%Y%m%d') AS INTEGER) > (SELECT MAX(date_id) FROM {{ this }})
 {% endif %}
 
 UNION ALL
 
 SELECT
-    i.date,
+    CAST(STRFTIME(CAST(i.date AS DATE), '%Y%m%d') AS INTEGER) AS date_id,
     i.campaign_id,
     c.campaign_sk,
-    c.campaign_name,
-    'meta'                         AS platform,
     CAST(i.impressions AS INTEGER) AS impressions,
     CAST(i.clicks      AS INTEGER) AS clicks,
     CAST(i.spend       AS DOUBLE)  AS spend,
@@ -39,9 +35,9 @@ SELECT
 FROM {{ ref('bronze_meta_insights') }} i
 LEFT JOIN {{ ref('dim_campaigns_scd2') }} c
     ON  i.campaign_id = c.campaign_nk
-    AND c.platform = 'meta'
-    AND CAST(i.date AS DATE) >= CAST(c.valid_from AS DATE)
-    AND CAST(i.date AS DATE) <  CAST(c.valid_to   AS DATE)
+    AND c.platform    = 'meta'
+    AND CAST(i.date AS DATE) >= c.valid_from
+    AND CAST(i.date AS DATE) <  c.valid_to
 {% if is_incremental() %}
-WHERE i.date > (SELECT MAX(date) FROM {{ this }} WHERE platform = 'meta')
+WHERE CAST(STRFTIME(CAST(i.date AS DATE), '%Y%m%d') AS INTEGER) > (SELECT MAX(date_id) FROM {{ this }})
 {% endif %}

@@ -16,11 +16,11 @@ for _ in range(5):
     })'''
 
 campaigns = [
-    {"campaign_id": "111111111", "name": "Promo Été", "status": "ENABLED", "channel_type": "SEARCH", "budget": 500.00},
-    {"campaign_id": "222222222", "name": "Black Friday", "status": "ENABLED", "channel_type": "DISPLAY", "budget": 300.00},
-    {"campaign_id": "333333333", "name": "Noël 2026", "status": "ENABLED", "channel_type": "VIDEO", "budget": 800.00},
-    {"campaign_id": "444444444", "name": "Rentrée", "status": "PAUSED", "channel_type": "SHOPPING", "budget": 200.00},
-    {"campaign_id": "555555555", "name": "Soldes Hiver", "status": "ENABLED", "channel_type": "SEARCH", "budget": 650.00},
+    {"campaign_id": "111111111", "name": "Promo Été",    "status": "ENABLED", "channel_type": "SEARCH",   "budget": 500.00, "start_date": "2026-01-01"},
+    {"campaign_id": "222222222", "name": "Black Friday", "status": "ENABLED", "channel_type": "DISPLAY",  "budget": 300.00, "start_date": "2026-01-15"},
+    {"campaign_id": "333333333", "name": "Noël 2026",    "status": "ENABLED", "channel_type": "VIDEO",    "budget": 800.00, "start_date": "2026-02-01"},
+    {"campaign_id": "444444444", "name": "Rentrée",      "status": "PAUSED",  "channel_type": "SHOPPING", "budget": 200.00, "start_date": "2026-02-15"},
+    {"campaign_id": "555555555", "name": "Soldes Hiver", "status": "ENABLED", "channel_type": "SEARCH",   "budget": 650.00, "start_date": "2026-03-01"},
 ]
 
 # Trouver et modifier la campagne 

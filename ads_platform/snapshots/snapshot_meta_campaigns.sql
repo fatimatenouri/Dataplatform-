@@ -14,7 +14,8 @@ SELECT
     campaign_id,
     name,
     status,
-    objective
+    objective,
+    start_date
 FROM {{ ref('bronze_meta_campaigns') }}
 
 {% endsnapshot %}

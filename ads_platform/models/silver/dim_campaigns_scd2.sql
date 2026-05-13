@@ -7,7 +7,7 @@ SELECT
     status,
     channel_type                               AS campaign_type,
     'google'                                   AS platform,
-    dbt_valid_from                             AS valid_from,
+    CAST(start_date AS DATE)                   AS valid_from,
     COALESCE(dbt_valid_to, '9999-12-31'::DATE) AS valid_to,
     (dbt_valid_to IS NULL)                     AS is_current
 FROM {{ ref('snapshot_google_campaigns') }}
@@ -21,7 +21,7 @@ SELECT
     status,
     objective                                  AS campaign_type,
     'meta'                                     AS platform,
-    dbt_valid_from                             AS valid_from,
+    CAST(start_date AS DATE)                   AS valid_from,
     COALESCE(dbt_valid_to, '9999-12-31'::DATE) AS valid_to,
     (dbt_valid_to IS NULL)                     AS is_current
 FROM {{ ref('snapshot_meta_campaigns') }}

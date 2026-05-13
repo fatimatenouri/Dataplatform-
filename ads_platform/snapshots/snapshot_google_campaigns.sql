@@ -15,7 +15,8 @@ SELECT
     name,
     status,
     budget,
-    channel_type
+    channel_type,
+    start_date
 FROM {{ ref('bronze_google_campaigns') }}
 
 {% endsnapshot %}
