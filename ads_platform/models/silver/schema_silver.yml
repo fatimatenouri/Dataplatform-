@@ -6,129 +6,174 @@ models:
   # DIM CAMPAIGNS SCD2 (Google + Meta, full history)
   # ─────────────────────────────────────────
   - name: dim_campaigns_scd2
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: campaign_sk
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
 
       - name: campaign_nk
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: campaign_name
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: platform
         data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['google', 'meta']
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              value_set: ['google', 'meta']
 
   # ─────────────────────────────────────────
   # SILVER AD INSIGHTS (Google + Meta)
   # ─────────────────────────────────────────
   - name: silver_ad_insights
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+      - dbt_expectations.expect_column_pair_values_A_to_be_greater_than_B:
+          column_A: impressions
+          column_B: clicks
+          or_equal: true
     columns:
-      - name: date
+      - name: date_id
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: campaign_id
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
-      - name: platform
+      - name: campaign_sk
         data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['google', 'meta']
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: spend
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: clicks
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: impressions
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: conversions
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
 
   # ─────────────────────────────────────────
   # DIM CAMPAIGNS (Google + Meta, current only)
   # ─────────────────────────────────────────
   - name: dim_campaigns
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: campaign_sk
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
 
       - name: campaign_nk
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: campaign_name
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: platform
         data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['google', 'meta']
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              value_set: ['google', 'meta']
 
   # ─────────────────────────────────────────
   # SILVER IMPORTATIONS DOUANIERES
   # ─────────────────────────────────────────
   - name: silver_importations_douanieres
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: import_sk
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
 
   # ─────────────────────────────────────────
   # DIM PRODUCTS
   # ─────────────────────────────────────────
   - name: dim_products
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: sh
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
 
   # ─────────────────────────────────────────
   # DIM COUNTRIES
   # ─────────────────────────────────────────
   - name: dim_countries
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: pays_code
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              value: 2
 
   # ─────────────────────────────────────────
   # DIM DATE
   # ─────────────────────────────────────────
   - name: dim_date
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: date_id
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
 
   # ─────────────────────────────────────────
   # FACT IMPORTS
   # ─────────────────────────────────────────
   - name: fact_imports
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
     columns:
       - name: import_sk
         data_tests:
-          - not_null
-          - unique
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_unique
 
       - name: sh
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
           - relationships:
               arguments:
                 to: ref('dim_products')
@@ -136,7 +181,7 @@ models:
 
       - name: pays_code
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
           - relationships:
               arguments:
                 to: ref('dim_countries')
@@ -144,7 +189,7 @@ models:
 
       - name: date_id
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
           - relationships:
               arguments:
                 to: ref('dim_date')
@@ -152,9 +197,12 @@ models:
 
       - name: valeur_mad
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
 
       - name: quantite
         data_tests:
-          - not_null
-
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0

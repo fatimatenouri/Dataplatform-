@@ -1,0 +1,64 @@
+type: metrics_view
+display_name: Imports par Segment de Cylindrée
+description: KPIs mensuels des importations marocaines par segment de cylindrée moteur
+
+table: gold_import_by_product
+
+timeseries: date_mois
+smallest_time_grain: month
+
+dimensions:
+  - name: date_mois
+    display_name: Date
+    expression: "MAKE_DATE(year, month, 1)"
+
+  - name: cylindree
+    display_name: Segment cylindrée
+    column: cylindree
+
+  - name: year
+    display_name: Année
+    column: year
+
+  - name: month
+    display_name: Mois
+    column: month
+
+measures:
+  - name: total_valeur_mad
+    display_name: Valeur (MAD)
+    expression: SUM(valeur_mad)
+    format_preset: humanize
+
+  - name: total_quantite
+    display_name: Quantité
+    expression: SUM(quantite)
+    format_preset: humanize
+
+  - name: nb_produits
+    display_name: Produits distincts
+    expression: SUM(nb_produits_distincts)
+    format_preset: humanize
+
+  - name: nb_pays
+    display_name: Pays fournisseurs
+    expression: SUM(nb_pays_fournisseurs)
+    format_preset: humanize
+
+  - name: valeur_moy_unitaire
+    display_name: Valeur unitaire moy.
+    expression: ROUND(SUM(valeur_mad) / NULLIF(SUM(quantite), 0), 2)
+    format_preset: humanize
+    valid_percent_of_total: false
+
+  - name: growth_pct
+    display_name: Croissance N-1 (%)
+    expression: ROUND(AVG(growth_pct), 2)
+    format_d3: ".2f"
+    valid_percent_of_total: false
+
+  - name: segment_share_pct
+    display_name: Part du segment (%)
+    expression: ROUND(AVG(segment_share_pct), 2)
+    format_d3: ".2f"
+    valid_percent_of_total: false

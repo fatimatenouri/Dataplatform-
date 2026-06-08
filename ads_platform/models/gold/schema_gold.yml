@@ -9,33 +9,169 @@ models:
     description: >
       Aggregated ad performance with pre-calculated KPIs (CTR, CPC, CPA).
       One row per (date, campaign_sk, platform). Ready for dashboards.
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+      - dbt_expectations.expect_column_pair_values_A_to_be_greater_than_B:
+          column_A: impressions
+          column_B: clicks
+          or_equal: true
     columns:
       - name: date
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
 
-      - name: campaign_sk
+      - name: campaign_name
         data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_campaigns')
-                field: campaign_sk
+          - dbt_expectations.expect_column_values_to_not_be_null
 
       - name: platform
         data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['google', 'meta']
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              value_set: ['google', 'meta']
 
       - name: spend
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
 
       - name: impressions
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
 
       - name: clicks
         data_tests:
-          - not_null
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+  # ─────────────────────────────────────────
+  # GOLD IMPORT BY COUNTRY
+  # ─────────────────────────────────────────
+  - name: gold_import_by_country
+    description: >
+      KPIs mensuels des imports marocains par pays fournisseur.
+      One row per (year, month, libelle_pays). Veille marché MIFA Motors.
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+    columns:
+      - name: year
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 2000
+              max_value: 2100
+
+      - name: month
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 12
+
+      - name: libelle_pays
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+
+      - name: valeur_mad
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: quantite
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+  # ─────────────────────────────────────────
+  # GOLD IMPORT BY PRODUCT
+  # ─────────────────────────────────────────
+  - name: gold_import_by_product
+    description: >
+      KPIs mensuels des imports marocains par segment de cylindrée.
+      One row per (year, month, cylindree). Veille marché MIFA Motors.
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+    columns:
+      - name: year
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 2000
+              max_value: 2100
+
+      - name: month
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 12
+
+      - name: cylindree
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+
+      - name: valeur_mad
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: quantite
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+  # ─────────────────────────────────────────
+  # GOLD IMPORT PERFORMANCE
+  # ─────────────────────────────────────────
+  - name: gold_import_performance
+    description: >
+      KPIs mensuels croisés produit × pays pour analyse détaillée.
+      One row per (year, month, designation, libelle_pays). Veille marché MIFA Motors.
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+    columns:
+      - name: year
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 2000
+              max_value: 2100
+
+      - name: month
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 12
+
+      - name: designation
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+
+      - name: libelle_pays
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+
+      - name: valeur_mad
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: quantite
+        data_tests:
+          - dbt_expectations.expect_column_values_to_not_be_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0

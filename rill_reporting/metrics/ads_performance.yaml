@@ -1,0 +1,67 @@
+type: metrics_view
+display_name: Performance Publicitaire
+description: KPIs publicitaires par campagne et plateforme (CTR, CPC, CPA)
+
+table: gold_ad_performance
+
+timeseries: date
+smallest_time_grain: day
+
+dimensions:
+  - name: platform
+    display_name: Plateforme
+    column: platform
+
+  - name: campaign_name
+    display_name: Campagne
+    column: campaign_name
+
+  - name: campaign_type
+    display_name: Type de campagne
+    column: campaign_type
+
+  - name: status
+    display_name: Statut
+    column: status
+
+measures:
+  - name: total_impressions
+    display_name: Impressions
+    expression: SUM(impressions)
+    format_preset: humanize
+
+  - name: total_clicks
+    display_name: Clics
+    expression: SUM(clicks)
+    format_preset: humanize
+
+  - name: total_spend
+    display_name: Dépenses
+    expression: SUM(spend)
+    format_preset: humanize
+
+  - name: total_conversions
+    display_name: Conversions
+    expression: SUM(conversions)
+    format_preset: humanize
+
+  - name: ctr
+    display_name: CTR (%)
+    description: Taux de clics — clics / impressions × 100
+    expression: ROUND(SUM(clicks) * 100.0 / NULLIF(SUM(impressions), 0), 2)
+    format_d3: ".2f"
+    valid_percent_of_total: false
+
+  - name: cpc
+    display_name: CPC
+    description: Coût par clic — dépenses / clics
+    expression: ROUND(SUM(spend) / NULLIF(SUM(clicks), 0), 4)
+    format_preset: humanize
+    valid_percent_of_total: false
+
+  - name: cpa
+    display_name: CPA
+    description: Coût par acquisition — dépenses / conversions
+    expression: ROUND(SUM(spend) / NULLIF(SUM(conversions), 0), 4)
+    format_preset: humanize
+    valid_percent_of_total: false

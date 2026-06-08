@@ -1,0 +1,56 @@
+type: metrics_view
+display_name: Imports par Pays
+description: KPIs mensuels des importations marocaines par pays fournisseur
+
+table: gold_import_by_country
+
+timeseries: date_mois
+smallest_time_grain: month
+
+dimensions:
+  - name: date_mois
+    display_name: Date
+    expression: "MAKE_DATE(year, month, 1)"
+
+  - name: libelle_pays
+    display_name: Pays
+    column: libelle_pays
+
+  - name: year
+    display_name: Année
+    column: year
+
+  - name: month
+    display_name: Mois
+    column: month
+
+measures:
+  - name: total_valeur_mad
+    display_name: Valeur (MAD)
+    expression: SUM(valeur_mad)
+    format_preset: humanize
+
+  - name: total_quantite
+    display_name: Quantité
+    expression: SUM(quantite)
+    format_preset: humanize
+
+  - name: valeur_moy_unitaire
+    display_name: Valeur unitaire moy.
+    description: Valeur moyenne par unité importée
+    expression: ROUND(SUM(valeur_mad) / NULLIF(SUM(quantite), 0), 2)
+    format_preset: humanize
+    valid_percent_of_total: false
+
+  - name: growth_pct
+    display_name: Croissance N-1 (%)
+    description: Évolution de la valeur par rapport à la même période N-1
+    expression: ROUND(AVG(growth_pct), 2)
+    format_d3: ".2f"
+    valid_percent_of_total: false
+
+  - name: market_share_pct
+    display_name: Part de marché (%)
+    expression: ROUND(AVG(market_share_pct), 2)
+    format_d3: ".2f"
+    valid_percent_of_total: false
