@@ -4,12 +4,12 @@ ads_platform:
   outputs: #liste des environnement disponibles (dev, prod)
     dev: #environnement de developpement (tests)
       type: duckdb  # type de base de données
-      path: "{{ env_var('DBT_DATA_PATH', 'C:/Users/hp/Downloads/dataplatform') }}/warehouse_dev.duckdb" #ou duckdb est placé dans mon ordi
+      path: "{{ env_var('DBT_DATA_PATH', '.') }}/warehouse_dev.duckdb"
       threads: 1
 
     prod:
       type: duckdb
-      path: "{{ env_var('DBT_DATA_PATH', 'C:/Users/hp/Downloads/dataplatform') }}/warehouse_dev.duckdb"
+      path: "{{ env_var('DBT_DATA_PATH', '.') }}/warehouse_dev.duckdb"
       threads: 4
 
   target: dev
